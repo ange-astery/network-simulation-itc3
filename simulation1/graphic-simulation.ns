@@ -1,0 +1,79 @@
+#------------------------------------------------------- 
+# This ns script has been created by the nam editor.
+# If you edit it manually, the nam editor might not
+# be able to open it properly in the future.
+#
+# EDITING BY HAND IS AT YOUR OWN RISK!
+#------------------------------------------------------- 
+# Create a new simulator object.
+set ns [new Simulator]
+# Create a nam trace datafile.
+set namfile [open /home/ubuntu/NS2/network-simulation-itc3/simulation1/graphic-simulation.nam w]
+$ns namtrace-all $namfile
+
+# Create wired nodes.
+set node(2) [$ns node]
+## node(2) at 592.921875,575.218750
+$node(2) set X_ 592.921875
+$node(2) set Y_ 575.218750
+$node(2) set Z_ 0.0
+$node(2) color "black"
+
+set node(1) [$ns node]
+## node(1) at 521.636658,560.136597
+$node(1) set X_ 521.636658
+$node(1) set Y_ 560.136597
+$node(1) set Z_ 0.0
+$node(1) color "#cccc33333333"
+
+
+# Create links between nodes.
+$ns simplex-link $node(2) $node(1) 1.000000Mb 20.000000ms DropTail
+$ns simplex-link-op $node(2) $node(1) queuePos 0.5
+$ns simplex-link-op $node(2) $node(1) color black
+$ns simplex-link-op $node(2) $node(1) orient 191.9deg
+# Set Queue Properties for link 2->1
+[[$ns link $node(2) $node(1)] queue] set limit_ 20
+
+$ns simplex-link $node(1) $node(2) 1.000000Mb 20.000000ms DropTail
+$ns simplex-link-op $node(1) $node(2) queuePos 0.5
+$ns simplex-link-op $node(1) $node(2) color black
+$ns simplex-link-op $node(1) $node(2) orient 11.9deg
+# Set Queue Properties for link 1->2
+[[$ns link $node(1) $node(2)] queue] set limit_ 20
+
+# Add Link Loss Models
+
+# Create agents.
+set agent(5) [new Agent/Null]
+$ns attach-agent $node(2) $agent(5)
+set agent(4) [new Agent/UDP]
+$ns attach-agent $node(1) $agent(4)
+
+$ns color 4 "black"
+$agent(4) set fid_ 4
+$agent(4) set packetSize_ 210
+
+# Create traffic sources and add them to the agent.
+set traffic_source(2) [new Application/Traffic/CBR]
+$traffic_source(2) attach-agent $agent(4)
+$traffic_source(2) set interval_ 0.001950
+
+# Connect agents.
+$ns connect $agent(4) $agent(5)
+
+
+# Traffic Source actions.
+$ns at 1.000000 "$traffic_source(2) start"
+$ns at 10.000000 "$traffic_source(2) stop"
+
+# Run the simulation
+proc finish {} {
+	global ns namfile
+	$ns flush-trace
+	close $namfile
+	exec nam -r 2000.000000us /home/ubuntu/NS2/network-simulation-itc3/simulation1/graphic-simulation.nam &	
+	exit 0
+	}
+$ns at 60.000000 "finish"
+$ns run
