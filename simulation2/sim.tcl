@@ -35,6 +35,7 @@ $ns duplex-link $n1 $n2 2Mb 10ms DropTail
 $ns duplex-link-op $n1 $n2 orient right-up
 $ns duplex-link $n2 $n3 1.7Mb 20ms DropTail
 $ns duplex-link-op $n2 $n3 orient right
+$ns queue-limit $n2 $n3 10
 
 set tcp [new Agent/TCP]
 $tcp set class_ 1
