@@ -1,0 +1,79 @@
+#------------------------------------------------------- 
+# This ns script has been created by the nam editor.
+# If you edit it manually, the nam editor might not
+# be able to open it properly in the future.
+#
+# EDITING BY HAND IS AT YOUR OWN RISK!
+#------------------------------------------------------- 
+# Create a new simulator object.
+set ns [new Simulator]
+# Create a nam trace datafile.
+set namfile [open /home/af789841/ns-sim/graphic.nam w]
+$ns namtrace-all $namfile
+
+# Create wired nodes.
+set node(1) [$ns node]
+## node(1) at 513.440491,581.446167
+$node(1) set X_ 513.440491
+$node(1) set Y_ 581.446167
+$node(1) set Z_ 0.0
+$node(1) color "black"
+
+set node(2) [$ns node]
+## node(2) at 603.452209,565.892151
+$node(2) set X_ 603.452209
+$node(2) set Y_ 565.892151
+$node(2) set Z_ 0.0
+$node(2) color "black"
+
+
+# Create links between nodes.
+$ns simplex-link $node(1) $node(2) 1.000000Mb 20.000000ms DropTail
+$ns simplex-link-op $node(1) $node(2) queuePos 0.5
+$ns simplex-link-op $node(1) $node(2) color black
+$ns simplex-link-op $node(1) $node(2) orient 350.2deg
+# Set Queue Properties for link 1->2
+[[$ns link $node(1) $node(2)] queue] set limit_ 20
+
+$ns simplex-link $node(2) $node(1) 1.000000Mb 20.000000ms DropTail
+$ns simplex-link-op $node(2) $node(1) queuePos 0.5
+$ns simplex-link-op $node(2) $node(1) color black
+$ns simplex-link-op $node(2) $node(1) orient 170.2deg
+# Set Queue Properties for link 2->1
+[[$ns link $node(2) $node(1)] queue] set limit_ 20
+
+# Add Link Loss Models
+
+# Create agents.
+set agent(2) [new Agent/UDP]
+$ns attach-agent $node(1) $agent(2)
+
+$ns color 2 "black"
+$agent(2) set fid_ 2
+$agent(2) set packetSize_ 210
+
+# Create traffic sources and add them to the agent.
+set traffic_source(1) [new Application/Traffic/CBR]
+$traffic_source(1) attach-agent $agent(2)
+$traffic_source(1) set interval_ 0.005000
+set agent(3) [new Agent/Null]
+$ns attach-agent $node(2) $agent(3)
+
+# Connect agents.
+$ns connect $agent(2) $agent(3)
+
+
+# Traffic Source actions.
+$ns at 1.000000 "$traffic_source(1) start"
+$ns at 4.500000 "$traffic_source(1) stop"
+
+# Run the simulation
+proc finish {} {
+	global ns namfile
+	$ns flush-trace
+	close $namfile
+	exec nam -r 2000.000000us /home/af789841/ns-sim/graphic.nam &	
+	exit 0
+	}
+$ns at 60.000000 "finish"
+$ns run
